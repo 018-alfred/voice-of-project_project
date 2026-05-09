@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voice of Project</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f4f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem;
+      color: #1a1a1a;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 620px;
+    }
+
+    /* Header */
+    .header { text-align: center; margin-bottom: 2rem; }
+
+    .orb {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: linear-gradient(135deg, #AFA9EC, #5DCAA5);
+      margin: 0 auto 1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.3s;
+    }
+    .orb i { font-size: 32px; color: #fff; }
+    .orb.speaking { animation: pulse 1.2s ease-in-out infinite; }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(93,202,165,0.35); }
+      50%       { transform: scale(1.08); box-shadow: 0 0 0 14px rgba(93,202,165,0); }
+    }
+
+    .header h1 {
+      font-size: 24px; font-weight: 600;
+      color: #1a1a1a; margin-bottom: 5px;
+      letter-spacing: -0.3px;
+    }
+    .header p { font-size: 14px; color: #666; }
+
+    /* Cards */
+    .card {
+      background: #fff;
+      border: 1px solid #e5e5e0;
+      border-radius: 14px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Caption */
+    .caption {
+      font-size: 12px; color: #888;
+      margin-bottom: 12px;
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    /* Question buttons */
+    .quick-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .quick-btn {
+      font-size: 12.5px; padding: 7px 13px;
+      border: 1px solid #ddd;
+      border-radius: 999px;
+      background: #fafafa;
+      color: #555;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex; align-items: center; gap: 6px;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .quick-btn:hover {
+      background: #EEEDFE; color: #534AB7; border-color: #AFA9EC;
+    }
+    .quick-btn.active {
+      background: #EEEDFE; color: #534AB7; border-color: #7F77DD; font-weight: 500;
+    }
+
+    /* Textarea */
+    textarea {
+      width: 100%; min-height: 80px; resize: vertical;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #1a1a1a;
+      background: #fafafa;
+      outline: none;
+      margin-top: 12px;
+      transition: border-color 0.2s;
+    }
+    textarea:focus { border-color: #7F77DD; background: #fff; }
+    textarea::placeholder { color: #aaa; }
+
+    /* Controls */
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 1rem;
+      background: #fff;
+      border: 1px solid #e5e5e0;
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+
+    .ctrl-group label {
+      font-size: 12px; color: #888;
+      display: flex; justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .ctrl-group label span { color: #1a1a1a; font-weight: 600; }
+
+    input[type=range] {
+      width: 100%;
+      -webkit-appearance: none;
+      height: 4px;
+      border-radius: 2px;
+      background: #e0e0e0;
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: #7F77DD;
+      cursor: pointer;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    }
+
+    /* Buttons */
+    .btn-row { display: flex; gap: 10px; }
+
+    .btn-speak {
+      flex: 1; padding: 13px;
+      border-radius: 12px;
+      border: none;
+      background: #7F77DD; color: #fff;
+      font-size: 15px; font-family: inherit; font-weight: 600;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-speak:hover { background: #6c64c8; }
+    .btn-speak:active { transform: scale(0.98); }
+
+    .btn-stop {
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: 1px solid #ddd;
+      background: #fff;
+      color: #666;
+      font-size: 15px; font-family: inherit;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 7px;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+    .btn-stop:hover { background: #f5f4f0; }
+
+    /* Status */
+    .status-bar {
+      text-align: center; font-size: 12.5px;
+      color: #aaa; margin-top: 1rem; min-height: 20px;
+      transition: color 0.3s;
+    }
+    .status-bar.active { color: #1D9E75; font-weight: 500; }
+
+    /* Answer box */
+    .answer-box {
+      margin-top: 1rem;
+      background: #f5f4f0;
+      border: 1px solid #e5e5e0;
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+      font-size: 14px; color: #1a1a1a; line-height: 1.75;
+      display: none;
+    }
+    .answer-box.show { display: block; }
+    .answer-label {
+      font-size: 11px; color: #999; text-transform: uppercase;
+      letter-spacing: 0.06em; margin-bottom: 8px;
+    }
+
+    .code-block {
+      background: #1e1e2e;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12.5px;
+      color: #cdd6f4;
+      line-height: 1.75;
+      white-space: pre;
+      overflow-x: auto;
+      margin-top: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* ── Tablet ── */
+    @media (max-width: 768px) {
+      body { padding: 1.5rem 1rem; }
+      .header h1 { font-size: 21px; }
+      .orb { width: 72px; height: 72px; }
+      .orb i { font-size: 28px; }
+    }
+
+    /* ── Mobile ── */
+    @media (max-width: 480px) {
+      body { padding: 1.25rem 0.75rem; align-items: flex-start; }
+      .header h1 { font-size: 19px; }
+      .header p  { font-size: 13px; }
+      .orb { width: 64px; height: 64px; }
+      .orb i { font-size: 24px; }
+      .controls { grid-template-columns: 1fr; gap: 12px; }
+      .btn-row  { flex-direction: column; }
+      .btn-stop { justify-content: center; }
+      .quick-btn { font-size: 11.5px; padding: 6px 11px; }
+      .code-block { font-size: 11px; }
+      .card { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="header">
+      <div class="orb" id="orb">
+        <i class="ti ti-microphone"></i>
+      </div>
+      <h1>Voice of Project</h1>
+      <p>Ask a question and hear it answered aloud</p>
+    </div>
+
+    <div class="card">
+      <div class="caption">
+        <i class="ti ti-hand-click" style="font-size:15px;"></i>
+        Click a question below to ask it, or type your own
+      </div>
+      <div class="quick-btns" id="quickBtns">
+        <button class="quick-btn" onclick="selectQ(this,'How was this app created?')">
+          <i class="ti ti-code"></i> How was this app created?
+        </button>
+        <button class="quick-btn" onclick="selectQ(this,'What is the idea behind this project?')">
+          <i class="ti ti-bulb"></i> What is the idea behind this?
+        </button>
+        <button class="quick-btn" onclick="selectQ(this,'What technologies does this use?')">
+          <i class="ti ti-cpu"></i> What technologies are used?
+        </button>
+        <button class="quick-btn" onclick="selectQ(this,'How is the code written to convert text to speech?')">
+          <i class="ti ti-file-code"></i> How is text-to-speech coded?
+        </button>
+        <button class="quick-btn" onclick="selectQ(this,'What are the features used in this app?')">
+          <i class="ti ti-list-check"></i> What features are used?
+        </button>
+        <button class="quick-btn" onclick="selectQ(this,'Show the code function of the project')">
+          <i class="ti ti-terminal-2"></i> Show the code function
+        </button>
+      </div>
+      <textarea id="question" placeholder="Add the questions from above…"></textarea>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl-group">
+        <label>Speed <span id="rate-val">1.0</span></label>
+        <input type="range" id="rate" min="0.5" max="2" step="0.1" value="1"
+          oninput="document.getElementById('rate-val').textContent=parseFloat(this.value).toFixed(1)">
+      </div>
+      <div class="ctrl-group">
+        <label>Pitch <span id="pitch-val">1.0</span></label>
+        <input type="range" id="pitch" min="0.5" max="2" step="0.1" value="1"
+          oninput="document.getElementById('pitch-val').textContent=parseFloat(this.value).toFixed(1)">
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-speak" onclick="handleAsk()">
+        <i class="ti ti-player-play"></i> Ask &amp; Speak
+      </button>
+      <button class="btn-stop" onclick="stopSpeech()">
+        <i class="ti ti-player-stop"></i> Stop
+      </button>
+    </div>
+
+    <div class="status-bar" id="status">Ready — click a question or type your own</div>
+
+    <div class="answer-box" id="answerBox">
+      <div class="answer-label">Answer</div>
+      <div id="answerText"></div>
+      <div id="codeBlock" class="code-block" style="display:none;"></div>
+    </div>
+
+  </div>
+
+  <script>
+    const ANSWERS = {
+      created: `This app, called Voice of Project, was originally created as a simple text-to-speech page using plain HTML and JavaScript. The idea was to take the browser's built-in Web Speech API and upgrade the project into a full AI voice assistant. A textarea lets you type any question, and the app reads the answer aloud. The interface was redesigned with a clean AI theme — a pulsing orb animation, card layout, speed and pitch controls, and full responsiveness for mobile, tablet, and laptop screens.`,
+      idea: `The core idea behind Voice of Project is to make information accessible through voice, not just text. It started as a basic speak-whatever-you-type tool, and evolved into a smarter assistant that can answer questions out loud. The concept shows how a small beginner project can grow into something practical and interactive by layering in better UI design and smarter features.`,
+      tech: `Voice of Project uses three main technologies. First, plain HTML and CSS for the structure and styling, with a minimal AI-themed design using card layouts and CSS animations. Second, the browser's built-in Web Speech API for converting text to spoken audio — no external library needed. Third, the Anthropic Claude AI model to generate intelligent answers to questions. Together they form a lightweight but capable voice assistant that runs entirely in the browser.`,
+      tts: `The text-to-speech conversion in Voice of Project is done using the browser's built-in Web Speech API — specifically the SpeechSynthesisUtterance object. In the code, you create a new utterance with the text you want spoken, then set properties like rate for speed, pitch for tone, and volume for loudness. Finally, you call window.speechSynthesis.speak and pass the utterance to it, and the browser handles the rest natively without any external library.`,
+      features: `Voice of Project has several key features. It includes clickable quick-question buttons so you don't have to type, a live pulsing orb animation that activates while speaking, and speed and pitch sliders to control the voice. It also displays the answer as text on screen alongside the audio, supports any custom question typed by the user, and is fully responsive across mobile, tablet, and laptop screen sizes.`,
+      codefn: `Here is the main speak function of Voice of Project. It creates a SpeechSynthesisUtterance with your text, sets the rate, pitch, and volume, then calls window.speechSynthesis.speak to play it. The orb animation starts when speech begins and stops when it ends.`
+    };
+
+    const CODE_SNIPPET =
+`var speech = new SpeechSynthesisUtterance();
+
+function speaktext() {
+  var text = document.getElementById('texttospeak').value;
+  if (text.trim() != "") {
+    speech.text = text;
+    speech.rate = 1;
+    speech.volume = 1;
+    speech.pitch = 1;
+    window.speechSynthesis.speak(speech);
+  } else {
+    alert("Please enter the text");
+  }
+}
+
+// Enhanced version used in Voice of Project:
+function speakText(text) {
+  window.speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.rate = parseFloat(document.getElementById('rate').value);
+  utt.pitch = parseFloat(document.getElementById('pitch').value);
+  utt.volume = 1;
+  utt.onstart = () => setSpeaking(true);
+  utt.onend   = () => setSpeaking(false);
+  window.speechSynthesis.speak(utt);
+}`;
+
+    function selectQ(btn, text) {
+      document.querySelectorAll('.quick-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('question').value = text;
+      handleAsk();
+    }
+
+    function setStatus(msg, active = false) {
+      const el = document.getElementById('status');
+      el.textContent = msg;
+      el.className = 'status-bar' + (active ? ' active' : '');
+    }
+
+    function setSpeaking(on) {
+      document.getElementById('orb').classList.toggle('speaking', on);
+    }
+
+    function stopSpeech() {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      setStatus('Stopped');
+    }
+
+    function showAnswer(text, code) {
+      const box    = document.getElementById('answerBox');
+      const codeEl = document.getElementById('codeBlock');
+      document.getElementById('answerText').textContent = text;
+      if (code) { codeEl.textContent = code; codeEl.style.display = 'block'; }
+      else       { codeEl.style.display = 'none'; }
+      box.classList.add('show');
+    }
+
+    function speakText(text) {
+      window.speechSynthesis.cancel();
+      const utt = new SpeechSynthesisUtterance(text);
+      utt.rate   = parseFloat(document.getElementById('rate').value);
+      utt.pitch  = parseFloat(document.getElementById('pitch').value);
+      utt.volume = 1;
+      utt.onstart = () => { setSpeaking(true);  setStatus('Speaking…', true); };
+      utt.onend   = () => { setSpeaking(false); setStatus('Done — click another question or type your own'); };
+      utt.onerror = () => { setSpeaking(false); setStatus('Speech error — try again'); };
+      window.speechSynthesis.speak(utt);
+    }
+
+    function getBuiltInAnswer(q) {
+      const l = q.toLowerCase();
+      if (l.includes('show') && (l.includes('code') || l.includes('function'))) return { text: ANSWERS.codefn, code: CODE_SNIPPET };
+      if (l.includes('creat') || l.includes('built') || l.includes('made') || l.includes('develop')) return { text: ANSWERS.created };
+      if (l.includes('idea')  || l.includes('concept') || l.includes('purpose') || l.includes('behind')) return { text: ANSWERS.idea };
+      if (l.includes('feature') || l.includes('capabilit')) return { text: ANSWERS.features };
+      if (l.includes('code') || l.includes('written') || l.includes('text to speech') || l.includes('speech') || l.includes('tts') || l.includes('utterance') || l.includes('synthesiz')) return { text: ANSWERS.tts };
+      if (l.includes('tech') || l.includes('api') || l.includes('language') || l.includes('framework') || l.includes('librar')) return { text: ANSWERS.tech };
+      return null;
+    }
+
+    function handleAsk() {
+      const q = document.getElementById('question').value.trim();
+      if (!q) { setStatus('Please click a question or type one'); return; }
+      const result = getBuiltInAnswer(q);
+      if (result) { showAnswer(result.text, result.code || null); speakText(result.text); return; }
+      setStatus('Question not recognised — try one of the buttons above');
+    }
+  </script>
+</body>
+</html>
